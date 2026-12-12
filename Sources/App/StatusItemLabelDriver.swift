@@ -331,10 +331,15 @@ final class StatusItemLabelDriver {
             if let symbolName = statusIconSymbol(
                 theme: theme, status: content.fallbackStatus, besideSessionGlyph: showsSessionGlyph
             ) {
-                parts.append(symbolImage(
-                    symbolName,
-                    color: NSColor(theme.menuBarStatusColor(for: content.fallbackStatus, darkMenuBar: content.isDarkAppearance))
-                ))
+                // Custom build: the pixel critter stands in for the status icon.
+                if let critter = NSImage(named: "CritterLogo") {
+                    parts.append(fittedProviderIcon(critter))
+                } else {
+                    parts.append(symbolImage(
+                        symbolName,
+                        color: NSColor(theme.menuBarStatusColor(for: content.fallbackStatus, darkMenuBar: content.isDarkAppearance))
+                    ))
+                }
             }
         }
 
