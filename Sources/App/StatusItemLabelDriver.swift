@@ -394,7 +394,9 @@ final class StatusItemLabelDriver {
     /// future providers without one use their configured SF Symbol. Account IDs
     /// resolve through the same visual identity lookup as colored icons.
     static func providerIcon(for providerId: String, native: Bool, dark: Bool) -> NSImage {
-        let assetName = ProviderVisualIdentityLookup.iconAssetName(for: providerId)
+        // Custom build: Claude's menu bar mark is the pixel critter (CritterLogo assets).
+        let identityAsset = ProviderVisualIdentityLookup.iconAssetName(for: providerId)
+        let assetName = identityAsset == "ClaudeIcon" ? "CritterLogo" : identityAsset
         let ink: NSColor = dark ? .white : .black
         if native {
             if let mask = NSImage(named: assetName + "MenuBar") {

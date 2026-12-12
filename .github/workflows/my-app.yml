@@ -1,0 +1,40 @@
+name: Build my ClaudeBar
+
+# Builds this fork's app and attaches a ready-to-run ClaudeBar.zip to the run.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: my-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Tuist
+        run: |
+          brew update --quiet
+          brew install --cask tuist
+
+      - name: Generate project
+        run: |
+          tuist install
+          tuist generate --no-open
+          ./scripts/fix-swiftterm-metal.sh
+
+      - name: Build app (Release, ad-hoc signed)
+        run: xcodebuild build -scheme ClaudeBar -workspace ClaudeBar.xcworkspace -destination 'platform=macOS,arch=arm64' -configuration Release -derivedDataPath .derivedData
+
+      - name: Zip app
+        run: ditto -c -k --keepParent .derivedData/Build/Products/Release/ClaudeBar.app ClaudeBar.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeBar
+          path: ClaudeBar.zip
+          retention-days: 30
